@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Software Jobs Reckoning — U.S. 2026</title>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #12121a;
+      --surface2: #1a1a26;
+      --border: #2a2a40;
+      --text: #e8e8f0;
+      --muted: #7878a0;
+      --accent: #6c63ff;
+      --accent2: #ff6b6b;
+      --accent3: #ffd166;
+      --accent4: #06d6a0;
+      --accent5: #118ab2;
+      --danger: #ef233c;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      background: rgba(10,10,15,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-logo {
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    /* ─── HERO ─── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 6rem 2rem 4rem;
+      background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(108,99,255,0.12) 0%, transparent 70%);
+      position: relative;
+    }
+
+    .hero-tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.5rem;
+      background: rgba(108,99,255,0.12);
+      border: 1px solid rgba(108,99,255,0.25);
+      padding: 0.35rem 1rem;
+      border-radius: 100px;
+      display: inline-block;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.4rem, 6vw, 5rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      max-width: 900px;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero h1 span.highlight {
+      background: linear-gradient(135deg, var(--accent) 0%, #a78bfa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero h1 span.danger {
+      background: linear-gradient(135deg, var(--accent2) 0%, var(--accent3) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: 1.1rem;
+      color: var(--muted);
+      max-width: 620px;
+      margin-bottom: 3rem;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 3rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 3rem;
+    }
+
+    .hero-stat {
+      text-align: center;
+    }
+
+    .hero-stat .number {
+      font-size: 2.8rem;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+
+    .hero-stat .number.purple { color: var(--accent); }
+    .hero-stat .number.red { color: var(--accent2); }
+    .hero-stat .number.yellow { color: var(--accent3); }
+    .hero-stat .number.green { color: var(--accent4); }
+
+    .hero-stat .label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-top: 0.3rem;
+    }
+
+    .scroll-cue {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--muted);
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      animation: bounce 2s infinite;
+    }
+
+    .scroll-cue svg { opacity: 0.5; }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(6px); }
+    }
+
+    /* ─── SECTIONS ─── */
+    section {
+      padding: 6rem 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.75rem;
+    }
+
+    .section-title {
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin-bottom: 1rem;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 680px;
+      margin-bottom: 3rem;
+    }
+
+    /* ─── LANDSCAPE ─── */
+    .landscape-wrapper {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      overflow: hidden;
+    }
+
+    #landscape-chart {
+      width: 100%;
+      height: 480px;
+    }
+
+    .legend {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      margin-top: 1.5rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ─── SCENARIO SECTION ─── */
+    #scenario {
+      background: linear-gradient(180deg, transparent 0%, rgba(108,99,255,0.04) 50%, transparent 100%);
+    }
+
+    .scenario-wrapper {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2.5rem;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .slider-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .slider-container {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: linear-gradient(to right, var(--accent2) 0%, var(--accent2) var(--pct, 40%), var(--border) var(--pct, 40%), var(--border) 100%);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent2);
+      box-shadow: 0 0 0 4px rgba(255,107,107,0.2);
+      cursor: pointer;
+      transition: box-shadow 0.2s;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      box-shadow: 0 0 0 8px rgba(255,107,107,0.25);
+    }
+
+    .slider-value {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--accent2);
+      min-width: 60px;
+      text-align: right;
+    }
+
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .scenario-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      transition: border-color 0.3s;
+    }
+
+    .scenario-card.hit { border-color: rgba(255,107,107,0.4); }
+
+    .scenario-card .card-category {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .scenario-card .card-name {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+
+    .bar-bg {
+      height: 8px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 0.75rem;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .bar-fill.coding { background: var(--accent); }
+    .bar-fill.peer { background: var(--accent4); }
+    .bar-fill.other { background: var(--accent5); }
+
+    .card-numbers {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+    }
+
+    .card-numbers .today { color: var(--muted); }
+    .card-numbers .after { color: var(--accent2); font-weight: 700; }
+    .card-numbers .lost { color: var(--accent3); }
+
+    /* Totals bar */
+    .totals-row {
+      background: var(--surface2);
+      border: 1px solid rgba(255,107,107,0.2);
+      border-radius: 12px;
+      padding: 1.75rem 2rem;
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+
+    .total-stat {
+      text-align: center;
+    }
+
+    .total-stat .big {
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .total-stat .big.red { color: var(--accent2); }
+    .total-stat .big.yellow { color: var(--accent3); }
+    .total-stat .big.purple { color: var(--accent); }
+
+    .total-stat .small {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-top: 0.3rem;
+    }
+
+    /* ─── VISUAL GRID ─── */
+    #visual-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    #people-chart {
+      width: 100%;
+      height: 280px;
+    }
+
+    /* ─── RIPPLE ─── */
+    #ripple {
+      background: linear-gradient(180deg, transparent 0%, rgba(239,35,60,0.04) 50%, transparent 100%);
+    }
+
+    .ripple-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .ripple-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+    }
+
+    .ripple-card .icon {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+      display: block;
+    }
+
+    .ripple-card h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .ripple-card p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .ripple-card .stat {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--accent2);
+      letter-spacing: -0.02em;
+      margin-top: 1rem;
+    }
+
+    /* ─── SOURCES ─── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 3rem 2rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    /* ─── TREEMAP TOOLTIPS ─── */
+    .tooltip {
+      position: absolute;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      font-size: 0.82rem;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s;
+      z-index: 200;
+      max-width: 200px;
+    }
+
+    .tooltip .t-name { font-weight: 700; margin-bottom: 0.25rem; }
+    .tooltip .t-count { color: var(--accent); }
+    .tooltip .t-pct { color: var(--muted); font-size: 0.75rem; }
+
+    /* ─── PEOPLE VIZ ─── */
+    .people-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      margin-top: 2rem;
+    }
+
+    .people-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 1.5rem;
+    }
+
+    .people-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      line-height: 1;
+    }
+
+    .person-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      transition: opacity 0.8s, background 0.8s;
+      display: inline-block;
+    }
+
+    .person-dot.active-coding { background: var(--accent); }
+    .person-dot.active-peer { background: var(--accent4); }
+    .person-dot.active-other { background: var(--accent5); }
+    .person-dot.eliminated { background: var(--danger); opacity: 0.25; }
+
+    /* ─── WAGE IMPACT ─── */
+    .wage-strip {
+      background: linear-gradient(135deg, rgba(239,35,60,0.08), rgba(255,209,102,0.08));
+      border: 1px solid rgba(239,35,60,0.2);
+      border-radius: 16px;
+      padding: 2.5rem;
+      margin-top: 2.5rem;
+      text-align: center;
+    }
+
+    .wage-strip .headline {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--accent2);
+      margin-bottom: 0.5rem;
+    }
+
+    .wage-strip .sub {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .wage-breakdown {
+      display: flex;
+      justify-content: center;
+      gap: 3rem;
+      margin-top: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .wage-item .num { font-size: 1.4rem; font-weight: 800; }
+    .wage-item .num.purple { color: var(--accent); }
+    .wage-item .num.green { color: var(--accent4); }
+    .wage-item .lbl { font-size: 0.78rem; color: var(--muted); }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 768px) {
+      nav .nav-links { display: none; }
+      .hero-stats { gap: 2rem; }
+      .scenario-grid { grid-template-columns: 1fr; }
+      #visual-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Software Jobs 2026</div>
+  <ul class="nav-links">
+    <li><a href="#landscape">The Landscape</a></li>
+    <li><a href="#scenario">Simulate a Cut</a></li>
+    <li><a href="#ripple">Ripple Effects</a></li>
+  </ul>
+</nav>
+
+<!-- TOOLTIP -->
+<div class="tooltip" id="tooltip">
+  <div class="t-name"></div>
+  <div class="t-count"></div>
+  <div class="t-pct"></div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">U.S. Tech Workforce · 2026 Scenario</div>
+  <h1>What happens when <span class="danger">AI eliminates</span><br>40% of <span class="highlight">software jobs?</span></h1>
+  <p class="hero-sub">
+    6.6 million Americans work in tech. Coding roles are the core — but when they go,
+    product managers, analysts, designers, and data teams follow. Explore the full picture.
+  </p>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="number purple" id="h-total">6.6M</div>
+      <div class="label">Tech Workers in the US</div>
+    </div>
+    <div class="hero-stat">
+      <div class="number red" id="h-jobs-at-risk">~2M</div>
+      <div class="label">Jobs at Risk (40% cut)</div>
+    </div>
+    <div class="hero-stat">
+      <div class="number yellow" id="h-wages">$248B</div>
+      <div class="label">Annual Wages Eliminated</div>
+    </div>
+    <div class="hero-stat">
+      <div class="number green" id="h-pct">1 in 3</div>
+      <div class="label">Tech Jobs Gone</div>
+    </div>
+  </div>
+  <div class="scroll-cue">
+    <span>Explore</span>
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+      <path d="M8 3v10M3 9l5 5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+</div>
+
+<!-- ─── SECTION 1: LANDSCAPE ─── -->
+<section id="landscape">
+  <div class="section-tag">01 · The Landscape</div>
+  <h2 class="section-title">The U.S. software industry today</h2>
+  <p class="section-sub">
+    6.6 million workers across three tiers: core coders, peer tech roles, and infrastructure & support.
+    Each tile below is sized to actual BLS employment data (2024, projected to 2026).
+  </p>
+  <div class="landscape-wrapper">
+    <div id="landscape-chart"></div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div> Core Coding</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--accent4)"></div> Peer Tech Roles</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--accent5)"></div> Infrastructure &amp; Support</div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SECTION 2: SCENARIO ─── -->
+<section id="scenario">
+  <div class="section-tag">02 · The Scenario</div>
+  <h2 class="section-title">Simulate the AI displacement</h2>
+  <p class="section-sub">
+    Drag the slider to model any percentage cut to coding jobs.
+    Peer roles (PM, analytics, UX, data) follow the same cut rate.
+    Support and infra roles are modeled at 50% of the cut.
+  </p>
+  <div class="scenario-wrapper">
+    <div class="slider-row">
+      <span class="slider-label">Coding job reduction:</span>
+      <div class="slider-container">
+        <input type="range" id="cut-slider" min="0" max="80" value="40" step="1" />
+      </div>
+      <div class="slider-value" id="cut-display">40%</div>
+    </div>
+    <div class="scenario-grid" id="scenario-grid">
+      <!-- populated by JS -->
+    </div>
+    <div class="totals-row" id="totals-row">
+      <div class="total-stat">
+        <div class="big purple" id="t-remaining">0</div>
+        <div class="small">Jobs Remaining</div>
+      </div>
+      <div class="total-stat">
+        <div class="big red" id="t-lost">0</div>
+        <div class="small">Jobs Eliminated</div>
+      </div>
+      <div class="total-stat">
+        <div class="big yellow" id="t-wages">$0B</div>
+        <div class="small">Annual Wages Lost</div>
+      </div>
+      <div class="total-stat">
+        <div class="big purple" id="t-pct">0%</div>
+        <div class="small">Of Tech Workforce Gone</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- People visualization -->
+  <div class="people-section">
+    <div class="people-title">Every dot is ~3,300 workers</div>
+    <div class="people-grid" id="people-grid"></div>
+  </div>
+</section>
+
+<!-- ─── SECTION 3: RIPPLE ─── -->
+<section id="ripple">
+  <div class="section-tag">03 · Ripple Effects</div>
+  <h2 class="section-title">The broader economic shock</h2>
+  <p class="section-sub">
+    Job losses don't stay in tech. High-salary workers' spending supports local economies,
+    real estate, startups, and downstream sectors.
+  </p>
+  <div class="ripple-grid">
+    <div class="ripple-card">
+      <span class="icon">💸</span>
+      <h3>Annual Wage Loss</h3>
+      <p>At an average coding salary of $133K and peer salary of $95K, a 40% cut wipes out nearly a quarter trillion in annual income.</p>
+      <div class="stat" id="ripple-wages">$248B/yr</div>
+    </div>
+    <div class="ripple-card">
+      <span class="icon">🏙️</span>
+      <h3>City-Level Impact</h3>
+      <p>Tech hubs like SF, Seattle, Austin, and NYC would see devastating hits to local tax bases, commercial real estate, and small businesses.</p>
+      <div class="stat">Top 5 cities: 60% of losses</div>
+    </div>
+    <div class="ripple-card">
+      <span class="icon">🎓</span>
+      <h3>Talent Pipeline Crash</h3>
+      <p>CS enrollment would collapse. Bootcamps and universities would face an existential crisis — 200K+ CS grads per year compete for far fewer seats.</p>
+      <div class="stat">~200K CS grads/yr</div>
+    </div>
+    <div class="ripple-card">
+      <span class="icon">🔁</span>
+      <h3>Multiplier Effect</h3>
+      <p>Each tech job supports 4–5 non-tech jobs in the local economy. At 40%, the downstream ripple could touch 8–10 million indirect jobs.</p>
+      <div class="stat" id="ripple-multiplier">8–10M indirect</div>
+    </div>
+    <div class="ripple-card">
+      <span class="icon">📉</span>
+      <h3>Startup Ecosystem</h3>
+      <p>Fewer senior engineers = fewer founders. VC deal flow would decline. The US's startup engine — built on mobile software talent — faces a structural crisis.</p>
+      <div class="stat">Founder pipeline dries up</div>
+    </div>
+    <div class="ripple-card">
+      <span class="icon">🤖</span>
+      <h3>The Survivors</h3>
+      <p>Roles that survive: AI/ML researchers, security specialists, hardware engineers, senior architects. Fewer people. Higher leverage. More unequal outcomes.</p>
+      <div class="stat">~4M jobs remain</div>
+    </div>
+  </div>
+
+  <div class="wage-strip">
+    <div class="headline" id="wagebox">$248,000,000,000</div>
+    <div class="sub">in annual wages eliminated from the U.S. economy at 40% cut</div>
+    <div class="wage-breakdown">
+      <div class="wage-item">
+        <div class="num purple" id="wb-coding">$164B</div>
+        <div class="lbl">From coding roles</div>
+      </div>
+      <div class="wage-item">
+        <div class="num green" id="wb-peer">$84B</div>
+        <div class="lbl">From peer roles</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>Sources: <a href="https://www.bls.gov/oes/" target="_blank">BLS Occupational Employment Statistics (May 2024)</a> ·
+  <a href="https://www.comptia.org/" target="_blank">CompTIA State of the Tech Workforce 2025</a> ·
+  All 2026 figures use BLS projections and CompTIA estimates.</p>
+  <p style="margin-top:0.75rem; color: #4a4a6a; font-size:0.74rem;">
+    Built by Roux · Scenario data reflects BLS May 2024 baseline with 2026 projection adjustments.
+    Peer job cut modeled at same rate as coding jobs. Infra/support at 50% rate.
+  </p>
+</footer>
+
+<script>
+// ─── DATA ─────────────────────────────────────────────────────────────────
+
+const TOTAL_TECH = 6600000;
+
+const roles = [
+  // category, name, count (2026 est), avgSalary, tier
+  // CODING CORE
+  { cat: 'coding', name: 'Software Developers', count: 1700000, salary: 133000 },
+  { cat: 'coding', name: 'Systems & Cloud Engineers', count: 680000, salary: 125000 },
+  { cat: 'coding', name: 'QA Analysts & Testers', count: 210000, salary: 103000 },
+  { cat: 'coding', name: 'Computer Programmers', count: 115000, salary: 99000 },
+  { cat: 'coding', name: 'Web Developers', count: 205000, salary: 98000 },
+  { cat: 'coding', name: 'Database Administrators', count: 155000, salary: 110000 },
+  // PEER ROLES
+  { cat: 'peer', name: 'IT & CS Managers', count: 660000, salary: 188000 },
+  { cat: 'peer', name: 'Data Scientists & Analysts', count: 420000, salary: 108000 },
+  { cat: 'peer', name: 'Product Managers', count: 320000, salary: 145000 },
+  { cat: 'peer', name: 'UX & Product Designers', count: 215000, salary: 100000 },
+  { cat: 'peer', name: 'Information Security Analysts', count: 190000, salary: 120000 },
+  { cat: 'peer', name: 'Business & IT Analysts', count: 370000, salary: 95000 },
+  // INFRA & SUPPORT
+  { cat: 'other', name: 'IT Support Specialists', count: 920000, salary: 60000 },
+  { cat: 'other', name: 'Network & Systems Admins', count: 395000, salary: 90000 },
+  { cat: 'other', name: 'IT Project Managers', count: 210000, salary: 104000 },
+  { cat: 'other', name: 'Tech Sales & Consulting', count: 235000, salary: 95000 },
+];
+
+const COLORS = {
+  coding: '#6c63ff',
+  peer: '#06d6a0',
+  other: '#118ab2',
+};
+
+const LABELS = {
+  coding: 'Core Coding',
+  peer: 'Peer Tech Roles',
+  other: 'Infrastructure & Support',
+};
+
+function fmt(n) {
+  if (n >= 1e6) return (n / 1e6).toFixed(2).replace(/\.?0+$/, '') + 'M';
+  if (n >= 1e3) return (n / 1e3).toFixed(0) + 'K';
+  return n.toFixed(0);
+}
+
+function fmtDollar(n) {
+  if (n >= 1e12) return '$' + (n / 1e12).toFixed(1) + 'T';
+  if (n >= 1e9) return '$' + (n / 1e9).toFixed(0) + 'B';
+  return '$' + n.toFixed(0);
+}
+
+// ─── TREEMAP ──────────────────────────────────────────────────────────────
+
+function buildTreemap() {
+  const container = document.getElementById('landscape-chart');
+  const W = container.clientWidth || 900;
+  const H = 480;
+
+  const data = {
+    name: 'root',
+    children: ['coding', 'peer', 'other'].map(cat => ({
+      name: LABELS[cat],
+      cat,
+      children: roles.filter(r => r.cat === cat).map(r => ({
+        name: r.name,
+        value: r.count,
+        cat: r.cat,
+        salary: r.salary,
+      }))
+    }))
+  };
+
+  const root = d3.hierarchy(data)
+    .sum(d => d.value)
+    .sort((a, b) => b.value - a.value);
+
+  d3.treemap()
+    .size([W, H])
+    .paddingOuter(4)
+    .paddingTop(24)
+    .paddingInner(2)
+    .round(true)(root);
+
+  const svg = d3.select('#landscape-chart')
+    .append('svg')
+    .attr('width', '100%')
+    .attr('height', H)
+    .attr('viewBox', `0 0 ${W} ${H}`);
+
+  const tooltip = document.getElementById('tooltip');
+
+  // Category groups
+  const catNodes = root.children;
+  catNodes.forEach(cn => {
+    // Category background
+    svg.append('rect')
+      .attr('x', cn.x0)
+      .attr('y', cn.y0)
+      .attr('width', cn.x1 - cn.x0)
+      .attr('height', cn.y1 - cn.y0)
+      .attr('fill', COLORS[cn.data.cat])
+      .attr('opacity', 0.06)
+      .attr('rx', 6);
+
+    // Category label
+    svg.append('text')
+      .attr('x', cn.x0 + 8)
+      .attr('y', cn.y0 + 16)
+      .text(cn.data.name.toUpperCase())
+      .attr('fill', COLORS[cn.data.cat])
+      .attr('font-size', '9px')
+      .attr('font-weight', '700')
+      .attr('letter-spacing', '0.1em')
+      .attr('opacity', 0.8);
+  });
+
+  // Leaf cells
+  const leaf = svg.selectAll('.leaf')
+    .data(root.leaves())
+    .join('g')
+    .attr('class', 'leaf')
+    .attr('transform', d => `translate(${d.x0},${d.y0})`);
+
+  leaf.append('rect')
+    .attr('width', d => Math.max(0, d.x1 - d.x0))
+    .attr('height', d => Math.max(0, d.y1 - d.y0))
+    .attr('fill', d => COLORS[d.data.cat])
+    .attr('opacity', 0.22)
+    .attr('rx', 4)
+    .attr('stroke', d => COLORS[d.data.cat])
+    .attr('stroke-opacity', 0.3)
+    .attr('stroke-width', 1);
+
+  leaf.filter(d => (d.x1 - d.x0) > 60 && (d.y1 - d.y0) > 30)
+    .append('text')
+    .attr('x', 8)
+    .attr('y', 20)
+    .text(d => d.data.name)
+    .attr('fill', d => COLORS[d.data.cat])
+    .attr('font-size', d => {
+      const w = d.x1 - d.x0;
+      return w > 200 ? '12px' : '10px';
+    })
+    .attr('font-weight', '600')
+    .attr('clip-path', d => `inset(0 0 0 0 round 4px)`);
+
+  leaf.filter(d => (d.x1 - d.x0) > 80 && (d.y1 - d.y0) > 50)
+    .append('text')
+    .attr('x', 8)
+    .attr('y', 36)
+    .text(d => fmt(d.data.value))
+    .attr('fill', '#fff')
+    .attr('opacity', 0.7)
+    .attr('font-size', '11px')
+    .attr('font-weight', '700');
+
+  // Hover interactions
+  leaf.on('mousemove', function(event, d) {
+    const pct = ((d.data.value / TOTAL_TECH) * 100).toFixed(1);
+    tooltip.style.opacity = 1;
+    tooltip.style.left = (event.pageX + 12) + 'px';
+    tooltip.style.top = (event.pageY - 40) + 'px';
+    tooltip.querySelector('.t-name').textContent = d.data.name;
+    tooltip.querySelector('.t-count').textContent = d.data.value.toLocaleString() + ' workers';
+    tooltip.querySelector('.t-pct').textContent = pct + '% of tech workforce';
+  }).on('mouseleave', () => {
+    tooltip.style.opacity = 0;
+  });
+}
+
+// ─── SCENARIO ─────────────────────────────────────────────────────────────
+
+function buildScenarioGrid() {
+  const grid = document.getElementById('scenario-grid');
+  grid.innerHTML = '';
+  roles.forEach((r, i) => {
+    const card = document.createElement('div');
+    card.className = 'scenario-card';
+    card.id = `card-${i}`;
+    const fillClass = r.cat;
+    card.innerHTML = `
+      <div class="card-category">${LABELS[r.cat]}</div>
+      <div class="card-name">${r.name}</div>
+      <div class="bar-bg">
+        <div class="bar-fill ${fillClass}" id="bar-${i}" style="width:100%"></div>
+      </div>
+      <div class="card-numbers">
+        <span class="today">${fmt(r.count)} today</span>
+        <span class="after" id="after-${i}">→ ${fmt(r.count)}</span>
+        <span class="lost" id="lost-${i}">–0</span>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function updateScenario(cutPct) {
+  const cut = cutPct / 100;
+  let totalRemaining = 0;
+  let totalLost = 0;
+  let totalWageLost = 0;
+  let codingWageLost = 0;
+  let peerWageLost = 0;
+
+  roles.forEach((r, i) => {
+    let effectiveCut;
+    if (r.cat === 'coding') effectiveCut = cut;
+    else if (r.cat === 'peer') effectiveCut = cut;
+    else effectiveCut = cut * 0.5; // infra/support at half
+
+    const lost = Math.round(r.count * effectiveCut);
+    const remaining = r.count - lost;
+    const wageLost = lost * r.salary;
+
+    totalRemaining += remaining;
+    totalLost += lost;
+    totalWageLost += wageLost;
+    if (r.cat === 'coding') codingWageLost += wageLost;
+    if (r.cat === 'peer') peerWageLost += wageLost;
+
+    const bar = document.getElementById(`bar-${i}`);
+    const afterEl = document.getElementById(`after-${i}`);
+    const lostEl = document.getElementById(`lost-${i}`);
+    const card = document.getElementById(`card-${i}`);
+
+    const remainPct = ((remaining / r.count) * 100).toFixed(0);
+    bar.style.width = remainPct + '%';
+    afterEl.textContent = `→ ${fmt(remaining)}`;
+    lostEl.textContent = `–${fmt(lost)}`;
+    card.classList.toggle('hit', effectiveCut > 0);
+  });
+
+  document.getElementById('t-remaining').textContent = fmt(totalRemaining);
+  document.getElementById('t-lost').textContent = fmt(totalLost);
+  document.getElementById('t-wages').textContent = fmtDollar(totalWageLost);
+  const pctGone = ((totalLost / TOTAL_TECH) * 100).toFixed(0);
+  document.getElementById('t-pct').textContent = pctGone + '%';
+
+  // Update people grid
+  updatePeopleGrid(cut, totalLost);
+
+  // Update wage strip
+  document.getElementById('wagebox').textContent = '$' + totalWageLost.toLocaleString().split('.')[0];
+  document.getElementById('wb-coding').textContent = fmtDollar(codingWageLost);
+  document.getElementById('wb-peer').textContent = fmtDollar(peerWageLost);
+  document.getElementById('ripple-wages').textContent = fmtDollar(totalWageLost) + '/yr';
+
+  // Update hero
+  document.getElementById('h-jobs-at-risk').textContent = '~' + fmt(totalLost);
+  document.getElementById('h-wages').textContent = fmtDollar(totalWageLost);
+  document.getElementById('h-pct').textContent = '1 in ' + Math.round(TOTAL_TECH / totalLost);
+}
+
+// ─── PEOPLE GRID ──────────────────────────────────────────────────────────
+
+function buildPeopleGrid() {
+  const grid = document.getElementById('people-grid');
+  grid.innerHTML = '';
+  // 2000 dots total, each ≈ 3300 workers
+  const total = 2000;
+  const codingCount = Math.round((roles.filter(r=>r.cat==='coding').reduce((a,b)=>a+b.count,0) / TOTAL_TECH) * total);
+  const peerCount = Math.round((roles.filter(r=>r.cat==='peer').reduce((a,b)=>a+b.count,0) / TOTAL_TECH) * total);
+  const otherCount = total - codingCount - peerCount;
+
+  for (let i = 0; i < total; i++) {
+    const dot = document.createElement('span');
+    dot.className = 'person-dot';
+    if (i < codingCount) dot.dataset.cat = 'coding';
+    else if (i < codingCount + peerCount) dot.dataset.cat = 'peer';
+    else dot.dataset.cat = 'other';
+    dot.classList.add('active-' + dot.dataset.cat);
+    grid.appendChild(dot);
+  }
+}
+
+function updatePeopleGrid(cut, totalLost) {
+  const dots = document.querySelectorAll('.person-dot');
+  const total = dots.length;
+  // How many to mark eliminated?
+  const elimCount = Math.round((totalLost / TOTAL_TECH) * total);
+  dots.forEach((dot, i) => {
+    const cat = dot.dataset.cat;
+    let shouldElim;
+    if (cat === 'coding') shouldElim = i < Math.round(total * (roles.filter(r=>r.cat==='coding').reduce((a,b)=>a+b.count*cut,0) / TOTAL_TECH));
+    // Simpler: just eliminate first N dots proportionally
+    shouldElim = i < elimCount;
+    if (shouldElim) {
+      dot.classList.remove('active-coding', 'active-peer', 'active-other');
+      dot.classList.add('eliminated');
+    } else {
+      dot.classList.remove('eliminated');
+      dot.classList.add('active-' + cat);
+    }
+  });
+}
+
+// ─── SLIDER ───────────────────────────────────────────────────────────────
+
+function initSlider() {
+  const slider = document.getElementById('cut-slider');
+  const display = document.getElementById('cut-display');
+
+  function update() {
+    const v = parseInt(slider.value);
+    display.textContent = v + '%';
+    slider.style.setProperty('--pct', v + '%');
+    updateScenario(v);
+  }
+
+  slider.addEventListener('input', update);
+  update();
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────
+
+window.addEventListener('DOMContentLoaded', () => {
+  buildTreemap();
+  buildScenarioGrid();
+  buildPeopleGrid();
+  initSlider();
+});
+
+// Rebuild treemap on resize
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    document.querySelector('#landscape-chart svg')?.remove();
+    buildTreemap();
+  }, 200);
+});
+</script>
+</body>
+</html>
